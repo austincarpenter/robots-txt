@@ -47,4 +47,14 @@ class RobotsMetaTest extends TestCase
 
         $this->assertTrue(RobotsMeta::readFrom(__DIR__.'/data/all-allowed.html')->mayFollow());
     }
+
+    #[Test]
+    public function it_reads_every_robots_meta_tag()
+    {
+        $robots = RobotsMeta::readFrom(__DIR__.'/data/multiple-robots-tags.html');
+
+        $this->assertFalse($robots->mayIndex());
+
+        $this->assertFalse($robots->mayFollow());
+    }
 }

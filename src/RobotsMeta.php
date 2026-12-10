@@ -53,25 +53,21 @@ class RobotsMeta
     #[ArrayShape(['noindex' => 'bool', 'nofollow' => 'bool'])]
     protected function findRobotsMetaTagProperties(string $html): array
     {
-        $metaTagLine = $this->findRobotsMetaTagLine($html);
+        $metaTagLines = strtolower(implode(' ', $this->findRobotsMetaTagLines($html)));
 
         return [
-            'noindex' => $metaTagLine
-                ? strpos(strtolower($metaTagLine), 'noindex') !== false
-                : false,
-
-            'nofollow' => $metaTagLine
-                ? strpos(strtolower($metaTagLine), 'nofollow') !== false
-                : false,
+            'noindex' => str_contains($metaTagLines, 'noindex'),
+            'nofollow' => str_contains($metaTagLines, 'nofollow'),
         ];
     }
 
-    protected function findRobotsMetaTagLine(string $html): ?string
+    /**
+     * @return array<int, string>
+     */
+    protected function findRobotsMetaTagLines(string $html): array
     {
-        if (preg_match('/\<meta name=("|\')robots("|\').*?\>/mis', $html, $matches)) {
-            return $matches[0];
-        }
+        preg_match_all('/\<meta name=("|\')robots("|\').*?\>/mis', $html, $matches);
 
-        return null;
+        return $matches[0];
     }
 }
